@@ -1,0 +1,20 @@
+﻿#pas de données
+data/
+
+
+#structure
+!data/.gitkeep
+!results/.gitkeep
+
+#pour python..
+__pycache__/
+*.pyc
+*.pyo
+
+# jypyter si qqun veut l'utiliser
+.ipynb_checkpoints/
+
+# pas d'environnement
+.env
+.venv/
+venv/
