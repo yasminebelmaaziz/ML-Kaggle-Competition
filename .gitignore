@@ -1,5 +1,7 @@
 ﻿#pas de données
-data/
+data/*
+!data/
+!data/.gitkeep
 
 
 #structure

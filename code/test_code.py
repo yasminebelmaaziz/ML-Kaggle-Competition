@@ -26,7 +26,7 @@ def save_results(df, filename):
 # Utilisation
 if __name__ == "__main__":
     train, test, meta_train, meta_test = load_data()
-    print("Données chargées !")
+    
     
     # exple sauvegarde
     # save_results(mon_dataframe, "submission.csv")
