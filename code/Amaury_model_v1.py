@@ -33,7 +33,7 @@ X_train, y_train,X_test_npz,ids=load_values()
 
 
 # Split pour validation 
-X_train, X_test, y_train, y_test= train_test_split(X_train, y_train, test_size=0.15, random_state=42, stratify=y_train)
+X_train, X_test, y_train, y_test= train_test_split(X_train, y_train, test_size=0.2, random_state=42, stratify=y_train)
 
 #Reduction de dimension via PCA
 def reduce_with_pca(X_train, X_test,X_test_npz_1, var_threshold=0.1):
@@ -77,7 +77,7 @@ if os.path.exists("my_model.h5"):
 else:
 #Model MLP
     model=Sequential([
-        Dense(1024,activation='relu',input_dim=X_train_reduced.shape[1]),
+        Dense(1024,activation='relu',input_dim=X_train_res.shape[1]),
         Dropout(0.2),
         Dense(512,activation='relu'),
         Dropout(0.2),
@@ -94,7 +94,7 @@ else:
     BATCH_SIZE = 256
     training_epochs = 3
     history = model.fit(
-        X_train_reduced, y_train,
+        X_train_res, y_train_res,
         epochs=training_epochs,
         batch_size=BATCH_SIZE,
         shuffle=True,
@@ -107,15 +107,15 @@ else:
 y_pred_prob_test = model.predict(X_test_reduced)
 y_pred_test = (y_pred_prob_test  > 0.5).astype(int)
 
-y_pred_prob_train = model.predict(X_train_reduced)
+y_pred_prob_train = model.predict(X_train_res)
 y_pred_train = (y_pred_prob_train > 0.5).astype(int)
 
-train_loss, train_acc, train_precision, train_recall = model.evaluate(X_train_reduced, y_train, verbose=0)
+train_loss, train_acc, train_precision, train_recall = model.evaluate(X_train_res, y_train_res, verbose=0)
 test_loss, test_acc, test_precision, test_recall = model.evaluate(X_test_reduced, y_test, verbose=0)
 
 #Compute f_1 score
 test_f1 = f1_score(y_test, y_pred_test, average='macro')
-train_f1 = f1_score(y_train, y_pred_train, average='macro')
+train_f1 = f1_score(y_train_res, y_pred_train, average='macro')
 
 # Metrics sur un seuil de 0.5
 print("Seuil à default de 0.5:")
@@ -181,9 +181,8 @@ submission = pd.DataFrame({
 
 
 # --- 4. Sauvegarde en CSV ---
-submission.to_csv("submission_predictions_1.csv", index=False)
+submission.to_csv("results/submission_predictions_3.csv", index=False)
 
-print("✅ Fichier 'submission_predictions_1.csv' créé avec succès !")
+print("✅ Fichier 'submission_predictions_3.csv' créé avec succès !")
 print(submission.head())
-
 
