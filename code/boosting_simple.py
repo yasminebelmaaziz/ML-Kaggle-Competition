@@ -2,12 +2,12 @@ import numpy as np
 import os
 import pandas as pd
 
-
+from imblearn.over_sampling import SMOTE
 from sklearn.preprocessing import StandardScaler
 from sklearn.decomposition import PCA
 from sklearn.feature_selection import VarianceThreshold
 from sklearn.model_selection import train_test_split
-
+from imblearn.over_sampling import RandomOverSampler
 from sklearn.metrics import f1_score, precision_score, recall_score
 
 def load_values():
@@ -46,7 +46,7 @@ X_train, y_train,X_test_npz,ids=load_values()
 
 
 # Split pour validation 
-X_train, X_test, y_train, y_test= train_test_split(X_train, y_train, test_size=0.2,shuffle=True, stratify=y_train)
+X_train, X_test, y_train, y_test= train_test_split(X_train, y_train, test_size=0.2,random_state=42,shuffle=True, stratify=y_train)
 
 #Reduction de dimension via PCA
 n_samples, n_features = X_train.shape
@@ -65,13 +65,18 @@ X_test_selected  = X_test[:, support_mask].astype(np.float32)
 X_test_npz_selected=X_test_npz[:, support_mask].astype(np.float32)
 
 
+
+# 2️⃣ Oversampling
+ros = RandomOverSampler(random_state=42)
+X_train_selected, y_train = ros.fit_resample(X_train_selected, y_train)
 '''
 from sklearn.feature_selection import SelectKBest, f_classif
 
-selector = SelectKBest(f_classif, k=5000)
-X_train_selected = selector.fit_transform(X_train, y_train)
+selector = SelectKBest(f_classif, k=40000)
+X_train_selected = selector.fit_transform(X_train_selected, y_train)
+X_test_selected =selector.transform(X_test_selected)
+X_test_npz_selected =selector.transform(X_test_npz_selected)
 '''
-
 #X_train_reduced, X_test_reduced, support_mask,X_test_npz_reduced=reduce_with_pca(X_train, X_test,X_test_npz, var_threshold=0.06)
 #print(f"Avant SMOTE : {X_train_reduced.shape[0]} échantillons, Positifs : {sum(y_train==1)}")
 #print(f"Après SMOTE : {X_train_res.shape[0]} échantillons, Positifs : {sum(y_train_res==1)}")
@@ -92,7 +97,7 @@ print(f"Test Macro F1-score: {test_f1_lr:.4f}\n")
 '''
 
 
-clf_lgb = LGBMClassifier(
+clf_lgb=LGBMClassifier(
     n_estimators=800,
     learning_rate=0.05,
     subsample=0.8,
@@ -102,8 +107,25 @@ clf_lgb = LGBMClassifier(
     max_depth=6,  
     boosting_type='dart',
     class_weight='balanced',
-    n_jobs=-1
-)#max_depth=6,
+    n_jobs=-1,
+    verbose=2
+)
+'''
+clf_lgb = LGBMClassifier(
+    n_estimators=1000,
+    learning_rate=0.04,
+    subsample=0.7,
+    colsample_bytree=0.3,
+    random_state=42,
+    num_leaves=63,
+    max_depth=6,  
+    boosting_type='gbdt', #gbdt # dart
+    class_weight='balanced',
+    n_jobs=-1,
+    verbose=2
+)
+'''
+
 
 clf_lgb.fit(X_train_selected, y_train)
 
@@ -111,14 +133,17 @@ clf_lgb.fit(X_train_selected, y_train)
 best_thresh = find_best_threshold(clf_lgb, X_test_selected , y_test)
 # Appliquer le meilleur seuil
 y_pred_proba_test_lgb = clf_lgb.predict_proba(X_test_selected )[:, 1]
+y_pred_proba_train_lgb = clf_lgb.predict_proba(X_train_selected )[:, 1]
 y_pred_test_lgb = (y_pred_proba_test_lgb >= best_thresh).astype(int)
 y_pred_test_lgb_05 = (y_pred_proba_test_lgb >= 0.5).astype(int)
+y_pred_train_lgb_05 = (y_pred_proba_train_lgb >= 0.5).astype(int)
 test_f1_lgb = f1_score(y_test, y_pred_test_lgb, average='macro')
 test_f1_lgb_05 = f1_score(y_test, y_pred_test_lgb_05, average='macro')
-
+train_f1_lgb = f1_score(y_train, y_pred_train_lgb_05, average='macro')
 
 print("=== LGBM (optimized threshold) ===")
 print(f"Test Macro F1-score: {test_f1_lgb:.4f}\n")
+print(f"Train Macro F1-score seuil à 0.5: {train_f1_lgb:.4f}\n")
 print(f"Test Macro F1-score seuil 0.5: {test_f1_lgb_05 :.4f}\n")
 # --- 3. Choisir le meilleur modèle ---
 
