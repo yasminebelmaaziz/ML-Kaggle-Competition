@@ -1,7 +1,7 @@
 ﻿## Overview
-Antimicrobial resistance (AMR) is one of the greatest challenges in modern medicine. Through mutations of their genome, individuals of a bacterial species can gain mechanisms that make antibiotics ineffective, threatening our ability to treat even common infections. Understanding and predicting this resistance from genomic information is a crucial step toward developing better diagnostics and treatment strategies.
+Antimicrobial resistance (AMR) is becoming a huge challenge in modern medicine because bacteria keep evolving and developing genetic changes that make many antibiotics less effective. These changes come from mutations in their genomes, which makes treating infections harder and harder. That’s why being able to understand and predict whether a genome is resistant is an crucial step toward improving diagnostics and treatments.
 
-In particular, Escherichia coli is one of the most widely studied bacterial species worldwide thanks to its ease of manipulation. In spite of this, we are still not able to fully understand the mechanisms that make it resistant or not to certain antibiotics.
+In this project, we focus on Escherichia coli, one of the most studied bacteria in the world thanks to its ease of manipulation in laboratory settings. Even though a lot of research already exists, we still don’t fully understand which genomic features determine if a given E. coli strain is resistant or sensitive to antibiotics. That’s why this research motivates the use of computational approaches to analyze large genomic datasets.
 
 ## Project
 
@@ -18,7 +18,7 @@ pip install -r requirements.txt
 
 1. **Data Preparation**: Place `train.npz` and `test.npz` in the `data/` directory
 2. **Execution**: Run the Jupyter notebook `final.ipynb`
-3. **Results**: Predictions are saved in `results/submission_lgbm_0.5_dart.csv`
+3. **Results**: Predictions are saved in `results/submission_lgbm.csv`
 
 ## Methodology
 
@@ -35,7 +35,8 @@ pip install -r requirements.txt
   - `max_depth`: 6
   - `num_leaves`: 63
   - `class_weight`: 'balanced'
-  - `subsample` and `colsample_bytree`: 0.8
+  - `subsample`:0.8
+  - `colsample_bytree`: 0.8
 
 ### 3. Evaluation
 - **Primary Metric**: Macro F1-Score
